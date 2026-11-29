@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate | My Wishlist</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="index.html">
+            Travel<span>Mate</span>
+        </a>
+        <div class="nav-links"></div>
+    </nav>
+
+    <main>
+        <section class="banner">
+            <h1>My Wishlist ❤️</h1>
+            <p>Your favourite travel packages, all in one place.</p>
+        </section>
+
+        <section class="container">
+            <div id="wishlistGrid" class="card-grid"></div>
+
+            <p id="emptyWishlist" style="display:none; text-align:center; padding:30px;">
+                Your wishlist is empty.
+                <br><br>
+                <a href="packages.html">Explore Tour Packages</a>
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 TravelMate · Explore more, worry less.</p>
+    </footer>
+
+    <script>
+        function getWishlistKey() {
+            const user = currentUser();
+
+            if (!user || !user.email) {
+                return null;
+            }
+
+            return "tm_wishlist_" + user.email.toLowerCase();
+        }
+
+        function getWishlist() {
+            const key = getWishlistKey();
+
+            if (!key) return [];
+
+            try {
+                return JSON.parse(localStorage.getItem(key)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function removeFromWishlist(packageId) {
+            const key = getWishlistKey();
+
+            if (!key) return;
+
+            const wishlist = getWishlist().filter(
+                id => String(id) !== String(packageId)
+            );
+
+            localStorage.setItem(key, JSON.stringify(wishlist));
+            displayWishlist();
+        }
+function displayWishlist() {
+    const user = currentUser();
+    const grid = document.getElementById("wishlistGrid");
+    const empty = document.getElementById("emptyWishlist");
+
+    if (!user) {
+        grid.innerHTML = `
+            <p>Please log in to view your wishlist.</p>
+            <a href="Login.html">Login</a>
+        `;
+        empty.style.display = "none";
+        return;
+    }
+
+    const wishlist = getWishlist();
+
+    // Get all packages from app.js
+    const packages = window.TRAVELMATE_PACKAGES || [];
+
+    const savedPackages = packages.filter(pkg =>
+        wishlist.some(id => String(id) === String(pkg.id))
+    );
+
+    if (savedPackages.length === 0) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+    }
+
+    empty.style.display = "none";
+
+    // Display complete package cards
+    grid.innerHTML = savedPackages.map(pkg => card(pkg)).join("");
+}
+        function safeText(value) {
+            const div = document.createElement("div");
+            div.textContent = value ?? "";
+            return div.innerHTML;
+        }
+
+        document.addEventListener("DOMContentLoaded", displayWishlist);
+    </script>
+
+</body>
+</html>

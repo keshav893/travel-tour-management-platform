@@ -1,0 +1,743 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate - Manage Customers</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #203b60;
+        }
+
+        header {
+            background: #203b60;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        header a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            padding: 30px 5%;
+        }
+
+        .container h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .customer-section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .customer-section h2 {
+            margin-bottom: 18px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dce8;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        th {
+            background: #f3f6fb;
+        }
+
+        .view-btn {
+            background: #203b60;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .view-btn:hover {
+            background: #315783;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+
+        /* CUSTOMER DETAILS POPUP */
+
+        .customer-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            z-index: 9999;
+        }
+
+        .customer-modal[hidden] {
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 18px;
+        }
+
+        .modal-content h3 {
+            margin-top: 20px;
+        }
+
+        .modal-content p {
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-content table {
+            margin-top: 15px;
+            min-width: 550px;
+        }
+
+        .close-btn {
+            background: #203b60;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .container {
+                padding: 20px 4%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>TravelMate Admin</h2>
+
+    <nav>
+        <a href="../dashboard.html">Dashboard</a>
+        <a href="manage-bookings.html">Bookings</a>
+        <a href="manage-packages.html">Packages</a>
+        <a href="manage-reviews.html">⭐ Manage Reviews</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>Customer Management</h1>
+
+    <p class="subtitle">
+        Manage all registered TravelMate customers.
+    </p>
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Customers</h3>
+            <p id="totalCustomers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Bookings</h3>
+            <p id="totalBookings">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Booking Value</h3>
+            <p id="totalRevenue">₹0</p>
+        </div>
+
+    </div>
+
+    <!-- CUSTOMER TABLE -->
+
+    <section class="customer-section">
+
+        <h2>Registered Customers</h2>
+
+        <button class="view-btn" onclick="refreshCustomerData()"
+    style="margin: 10px 0 18px;">
+    ↻ Refresh Data
+</button>
+
+        <button class="view-btn" onclick="exportCustomersCSV()"
+    style="margin-bottom:18px;">
+    Download Customer Report ↓
+</button>
+
+        <input
+            type="text"
+            id="customerSearch"
+            class="search-box"
+            placeholder="Search by name or email..."
+        >
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Registration Date</th>
+                        <th>#</th>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Total Bookings</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="customerTableBody">
+                    <tr>
+                        <td colspan="5" class="empty">
+                            Loading customers...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- CUSTOMER DETAILS POPUP -->
+
+<div class="customer-modal" id="customerModal" hidden>
+
+    <div class="modal-content">
+
+        <h2>Customer Details</h2>
+
+        <p><strong>Name:</strong> <span id="modalName"></span></p>
+
+        <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+
+        <p><strong>Total Bookings:</strong>
+            <span id="modalBookings"></span>
+        </p>
+
+        <p><strong>Total Spent:</strong>
+            <span id="modalSpent"></span>
+        </p>
+
+        <h3>Booking History</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Package</th>
+                        <th>Travel Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="customerBookingHistory"></tbody>
+
+            </table>
+
+        </div>
+
+        <button class="close-btn" onclick="closeCustomerModal()">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+
+// =====================================
+// EXPORT CUSTOMER DETAILS TO CSV
+// =====================================
+
+function exportCustomersCSV() {
+
+    const users = getCustomers();
+    const bookings = getBookings();
+
+    if (users.length === 0) {
+        alert("No customer records available!");
+        return;
+    }
+
+    const headers = [
+        "Customer Name",
+        "Email",
+        "Total Bookings",
+        "Accepted/Completed Booking Value"
+    ];
+
+    function csvSafe(value) {
+        let text = String(value ?? "");
+
+        // Prevent spreadsheet formula injection
+        if (/^[\s]*[=+\-@]/.test(text)) {
+            text = "'" + text;
+        }
+
+        return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    const rows = users.map(user => {
+
+        const customerBookings = bookings.filter(booking =>
+            String(booking.email || "").toLowerCase() ===
+            String(user.email || "").toLowerCase()
+        );
+
+        const spent = customerBookings
+            .filter(booking =>
+                ["accepted", "completed"].includes(
+                    String(booking.status || "").toLowerCase()
+                )
+            )
+            .reduce((sum, booking) =>
+                sum + Number(booking.total || 0), 0
+            );
+
+        return [
+            user.name || "N/A",
+            user.email || "N/A",
+            customerBookings.length,
+            spent
+        ];
+    });
+
+    const csvContent = [
+        headers,
+        ...rows
+    ].map(row =>
+        row.map(csvSafe).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csvContent],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "TravelMate_Customer_Report.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    alert("Customer report downloaded successfully!");
+}
+
+
+<script>
+
+// GET CUSTOMERS
+
+function getCustomers() {
+    try {
+        const users = JSON.parse(localStorage.getItem("tm_users") || "[]");
+        return Array.isArray(users) ? users : [];
+    } catch {
+        return [];
+    }
+}
+
+// GET BOOKINGS
+
+function getBookings() {
+    try {
+        const bookings = JSON.parse(localStorage.getItem("tm_bookings") || "[]");
+        return Array.isArray(bookings) ? bookings : [];
+    } catch {
+        return [];
+    }
+}
+
+// FORMAT MONEY
+
+function formatMoney(amount) {
+    return "₹" + Number(amount || 0).toLocaleString("en-IN");
+}
+
+// ESCAPE HTML
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// DISPLAY STATISTICS
+
+function renderStats() {
+
+    const users = getCustomers();
+    const bookings = getBookings();
+
+    document.getElementById("totalCustomers").textContent =
+        users.length;
+
+    document.getElementById("totalBookings").textContent =
+        bookings.length;
+
+    const revenue = bookings
+        .filter(booking =>
+            ["accepted", "completed"].includes(
+                String(booking.status || "").toLowerCase()
+            )
+        )
+        .reduce((sum, booking) =>
+            sum + Number(booking.total || 0), 0
+        );
+
+    document.getElementById("totalRevenue").textContent =
+        formatMoney(revenue);
+}
+
+// DISPLAY CUSTOMERS
+
+function renderCustomers(searchText = "") {
+
+    const users = getCustomers();
+    const bookings = getBookings();
+
+    const tbody = document.getElementById("customerTableBody");
+
+    const filteredUsers = users.filter(user => {
+
+        const name = String(user.name || "").toLowerCase();
+        const email = String(user.email || "").toLowerCase();
+
+        return name.includes(searchText.toLowerCase()) ||
+               email.includes(searchText.toLowerCase());
+    });
+
+    if (filteredUsers.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    No customers found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = filteredUsers.map((user, index) => {
+
+        const customerBookings = bookings.filter(booking =>
+            String(booking.email || "").toLowerCase() ===
+            String(user.email || "").toLowerCase()
+        );
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+
+                <td>${escapeHTML(user.name || "N/A")}</td>
+
+                <td>${escapeHTML(user.email || "N/A")}</td>
+
+                <td>${customerBookings.length}</td>
+
+                <td>
+                    <button class="view-btn"
+                        data-customer-email="${escapeHTML(user.email || "")}">
+                        View Details
+                    </button>
+                </td>
+            </tr>
+        `;
+
+    }).join("");
+}
+
+// SEARCH CUSTOMERS
+
+document.getElementById("customerSearch")
+    .addEventListener("input", function() {
+        renderCustomers(this.value);
+    });
+
+// OPEN CUSTOMER DETAILS
+
+function openCustomerDetails(email) {
+
+    const users = getCustomers();
+    const bookings = getBookings();
+
+    const customer = users.find(user =>
+        String(user.email || "").toLowerCase() ===
+        String(email || "").toLowerCase()
+    );
+
+    if (!customer) {
+        alert("Customer not found!");
+        return;
+    }
+
+    const customerBookings = bookings.filter(booking =>
+        String(booking.email || "").toLowerCase() ===
+        String(email || "").toLowerCase()
+    );
+
+    const totalSpent = customerBookings
+        .filter(booking =>
+            ["accepted", "completed"].includes(
+                String(booking.status || "").toLowerCase()
+            )
+        )
+        .reduce((sum, booking) =>
+            sum + Number(booking.total || 0), 0
+        );
+
+    document.getElementById("modalName").textContent =
+        customer.name || "N/A";
+
+    document.getElementById("modalEmail").textContent =
+        customer.email || "N/A";
+
+    document.getElementById("modalBookings").textContent =
+        customerBookings.length;
+
+    document.getElementById("modalSpent").textContent =
+        formatMoney(totalSpent);
+
+    const history = document.getElementById("customerBookingHistory");
+
+    if (customerBookings.length === 0) {
+
+        history.innerHTML = `
+            <tr>
+                <td colspan="5">No booking history available.</td>
+            </tr>
+        `;
+
+    } else {
+
+        history.innerHTML = customerBookings.map(booking => `
+            <tr>
+                <td>${escapeHTML(booking.id || "N/A")}</td>
+                <td>${escapeHTML(booking.packageName || "N/A")}</td>
+                <td>${escapeHTML(booking.date || "N/A")}</td>
+                <td>${formatMoney(booking.total)}</td>
+                <td>${escapeHTML(booking.status || "N/A")}</td>
+            </tr>
+        `).join("");
+
+    }
+
+    document.getElementById("customerModal").hidden = false;
+}
+
+// CLOSE POPUP
+
+function closeCustomerModal() {
+    document.getElementById("customerModal").hidden = true;
+}
+
+// HANDLE VIEW DETAILS CLICK
+
+document.addEventListener("click", function(event) {
+
+    const button = event.target.closest("[data-customer-email]");
+
+    if (button) {
+        openCustomerDetails(button.dataset.customerEmail);
+    }
+
+    if (event.target.id === "customerModal") {
+        closeCustomerModal();
+    }
+});
+
+// ESCAPE KEY
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeCustomerModal();
+    }
+});
+
+// INITIAL DISPLAY
+
+renderStats();
+renderCustomers();
+
+<td>${escapeHTML(getRegistrationDate(user))}</td>
+
+// REFRESH WHEN OTHER TAB CHANGES DATA
+
+window.addEventListener("storage", function(event) {
+
+    if (event.key === "tm_users" || event.key === "tm_bookings") {
+
+        renderStats();
+
+        renderCustomers(
+            document.getElementById("customerSearch").value
+        );
+    }
+});
+
+
+// GET CUSTOMER REGISTRATION DATE
+function getRegistrationDate(user) {
+
+    const date = user.createdAt ||
+                 user.registeredAt ||
+                 user.registrationDate ||
+                 user.joinedAt;
+
+    if (!date) {
+        return "Not available";
+    }
+
+    const parsedDate = new Date(date);
+
+    if (isNaN(parsedDate.getTime())) {
+        return "Not available";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+
+// REFRESH CUSTOMER DATA
+function refreshCustomerData() {
+
+    renderStats();
+    renderCustomers();
+
+    alert("Customer data refreshed successfully!");
+}
+</script>
+
+</body>
+</html>

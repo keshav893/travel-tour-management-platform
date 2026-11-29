@@ -1,0 +1,782 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate | Admin Analytics</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6fc;
+    color: #1e293b;
+}
+
+.navbar {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #0001;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: #334155;
+    margin-left: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.logout {
+    background: #2563eb;
+    color: white !important;
+    padding: 10px 18px;
+    border-radius: 7px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #38bdf8);
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.hero h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #e0f2fe;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.heading h2 {
+    color: #19365f;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #0000000c;
+    border-bottom: 4px solid #2563eb;
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+.card h2 {
+    font-size: 30px;
+    color: #1e3a8a;
+}
+
+.card .emoji {
+    font-size: 27px;
+}
+
+.pending { border-color: #f59e0b; }
+.accepted { border-color: #16a34a; }
+.rejected { border-color: #ef4444; }
+.revenue { border-color: #8b5cf6; }
+
+.chart-box {
+    margin-top: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #0000000c;
+}
+
+.chart-box h2 {
+    color: #19365f;
+    margin-bottom: 25px;
+}
+
+.chart {
+    height: 220px;
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 12px;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 0 10px;
+}
+
+.bar-group {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    gap: 8px;
+}
+
+.bar {
+    width: 65%;
+    max-width: 55px;
+    min-height: 3px;
+    background: linear-gradient(#38bdf8, #2563eb);
+    border-radius: 7px 7px 0 0;
+    transition: height .3s;
+}
+
+.bar-group span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.bar-group small {
+    font-size: 11px;
+    color: #334155;
+}
+
+.actions {
+    text-align: center;
+    background: white;
+    padding: 25px;
+    margin-top: 30px;
+    border-radius: 12px;
+}
+
+.action-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+footer {
+    background: #19365f;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 25px;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media(max-width: 500px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .navbar a {
+        margin: 5px;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .recent-bookings {
+        padding: 17px;
+    }
+
+    .recent-header {
+        align-items: flex-start;
+    }
+
+    .recent-header h2 {
+        font-size: 19px;
+    }
+}
+/* RECENT BOOKINGS SECTION */
+
+.recent-bookings {
+    background: white;
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #0000000c;
+}
+
+.recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 12px;
+}
+
+.recent-header h2 {
+    color: #19365f;
+}
+
+.view-all {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.booking-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.booking-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.booking-table th,
+.booking-table td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+.booking-table th {
+    background: #f8fafc;
+    color: #64748b;
+}
+
+.booking-table td {
+    color: #334155;
+}
+
+.booking-table tr:hover {
+    background: #f8fafc;
+}
+
+.booking-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-accepted {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-cancelled {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.status-completed {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-default {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.view-details-btn {
+    display: inline-block;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.view-details-btn:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.no-bookings {
+    text-align: center;
+    padding: 35px 15px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    .recent-bookings {
+        padding: 17px;
+    }
+
+    .recent-header {
+        align-items: flex-start;
+    }
+
+    .recent-header h2 {
+        font-size: 19px;
+    }
+}
+/* Your existing CSS */
+
+/* PASTE UPDATE 2 CSS HERE */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* Continue with the remaining Update 2 CSS */
+
+
+
+</style>
+</head>
+
+<body>
+
+<script>
+if (sessionStorage.getItem("isAdmin") !== "true") {
+    window.location.href = "../Login.html";
+}
+</script>
+
+```html
+<nav class="navbar">
+    <div class="logo">TravelMate</div>
+
+    <div>
+        <a href="../index.html">Home</a>
+<a href="./Admin/manage-reviews.html">⭐ Manage Reviews</a>        <a href="manage-packages.html">Manage Packages</a>
+        <a href="manage-bookings.html">Bookings</a>
+        <a href="#" class="logout" onclick="logout()">Logout</a>
+    </div>
+</nav>
+```
+
+<section class="hero">
+    <h1>Admin Analytics Dashboard</h1>
+    <p>Monitor users, packages, bookings and platform performance.</p>
+</section>
+
+<main class="container">
+
+    <div class="heading">
+        <h2>Platform Overview</h2>
+        <p>Live summary of available TravelMate data</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="card">
+            <div class="emoji">👥</div>
+            <h3>Total Users</h3>
+            <h2 id="totalUsers">0</h2>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🌍</div>
+            <h3>Total Packages</h3>
+            <h2 id="totalPackages">0</h2>
+        </div>
+
+        <div class="card">
+            <div class="emoji">📋</div>
+            <h3>Total Bookings</h3>
+            <h2 id="totalBookings">0</h2>
+        </div>
+
+        <div class="card revenue">
+            <div class="emoji">💰</div>
+            <h3>Booking Value</h3>
+            <h2 id="totalRevenue">₹0</h2>
+        </div>
+
+        <div class="card pending">
+            <div class="emoji">⏳</div>
+            <h3>Pending Requests</h3>
+            <h2 id="pendingBookings">0</h2>
+        </div>
+
+        <div class="card accepted">
+            <div class="emoji">✅</div>
+            <h3>Accepted Bookings</h3>
+            <h2 id="acceptedBookings">0</h2>
+        </div>
+
+        <div class="card rejected">
+            <div class="emoji">❌</div>
+            <h3>Rejected Bookings</h3>
+            <h2 id="rejectedBookings">0</h2>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🚫</div>
+            <h3>Cancelled Bookings</h3>
+            <h2 id="cancelledBookings">0</h2>
+        </div>
+
+    </div>
+
+    <div class="chart-box">
+        <h2>Monthly Booking Overview</h2>
+        <div class="chart" id="monthlyChart"></div>
+    </div>
+
+
+<!-- RECENT BOOKINGS SECTION -->
+
+<section class="recent-bookings">
+
+    <div class="recent-header">
+        <h2>Recent Bookings</h2>
+
+        <a href="Admin/manage-bookings.html" class="view-all">
+            View All →
+        </a>
+    </div>
+
+    <div class="booking-table-wrap">
+
+        <table class="booking-table">
+
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Package Name</th>
+                    <th>Booking Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="recentBookingsBody">
+                <tr>
+                    <td colspan="6" class="no-bookings">
+                        Loading bookings...
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+    <div class="actions">
+    <h2>Manage Your Platform</h2>
+    <p>Review packages and update customer booking requests.</p>
+
+    <a href="Admin/manage-packages.html" class="action-btn">
+        Manage Packages →
+    </a>
+
+    <a href="Admin/manage-bookings.html" class="action-btn">
+        Manage Bookings →
+    </a>
+</div>
+
+</main>
+
+<footer>
+    © 2026 TravelMate | Admin Dashboard
+    <p>Explore more, worry less.</p>
+</footer>
+<script src="../app.js"></script>
+
+
+<script>
+
+// READ DATA
+const users = JSON.parse(localStorage.getItem("tm_users") || "[]");
+
+const bookings = JSON.parse(
+    localStorage.getItem("tm_bookings") || "[]"
+);
+
+// LOAD PACKAGES FROM TRAVELMATE APP
+const packages = Array.isArray(window.TRAVELMATE_PACKAGES)
+    ? window.TRAVELMATE_PACKAGES
+    : [];
+
+// USER COUNT
+document.getElementById("totalUsers").textContent =
+    users.length;
+
+// PACKAGE COUNT
+document.getElementById("totalPackages").textContent =
+    packages.length;
+
+// BOOKING STATUS
+function getStatus(booking) {
+    return (booking.status || "Request received").toLowerCase();
+}
+
+document.getElementById("totalBookings").textContent =
+    bookings.length;
+
+document.getElementById("pendingBookings").textContent =
+    bookings.filter(b =>
+        ["pending", "request received"].includes(getStatus(b))
+    ).length;
+
+document.getElementById("acceptedBookings").textContent =
+    bookings.filter(b =>
+        getStatus(b) === "accepted"
+    ).length;
+
+document.getElementById("rejectedBookings").textContent =
+    bookings.filter(b =>
+        getStatus(b) === "rejected"
+    ).length;
+
+document.getElementById("cancelledBookings").textContent =
+    bookings.filter(b =>
+        getStatus(b) === "cancelled"
+    ).length;
+
+// TOTAL BOOKING VALUE
+const revenue = bookings.reduce((sum, booking) => {
+    const amount = Number(
+        booking.total || booking.totalAmount ||
+        booking.amount || booking.price || 0
+    );
+
+    return sum + (
+        ["accepted", "completed"].includes(getStatus(booking))
+        ? amount
+        : 0
+    );
+}, 0);
+
+document.getElementById("totalRevenue").textContent =
+    "₹" + revenue.toLocaleString("en-IN");
+
+// MONTHLY BOOKING CHART
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const counts = Array(12).fill(0);
+
+bookings.forEach(booking => {
+
+    const date = booking.travelDate || booking.date ||
+                 booking.createdAt;
+
+    if (!date) return;
+
+    const parsedDate = new Date(date);
+
+    if (!isNaN(parsedDate)) {
+        counts[parsedDate.getMonth()]++;
+    }
+});
+
+const maxCount = Math.max(...counts, 1);
+
+document.getElementById("monthlyChart").innerHTML =
+    counts.map((count, index) => `
+        <div class="bar-group">
+            <small>${count}</small>
+            <div class="bar"
+                style="height:${Math.max(count / maxCount * 150, 3)}px">
+            </div>
+            <span>${months[index]}</span>
+        </div>
+    `).join("");
+
+
+// RECENT BOOKINGS
+
+function renderRecentBookings() {
+
+    const tbody = document.getElementById("recentBookingsBody");
+
+    if (!tbody) return;
+
+    // Read existing booking records
+    const bookings = JSON.parse(
+        localStorage.getItem("tm_bookings") || "[]"
+    );
+
+    // Show latest 5 bookings
+    const recentBookings = bookings.slice(0, 5);
+
+    if (recentBookings.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="no-bookings">
+                    No bookings available yet.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = recentBookings.map(booking => {
+
+        const status = String(
+            booking.status || "Request received"
+        );
+
+        const normalizedStatus = status.toLowerCase();
+
+        let statusClass = "status-default";
+
+        if (
+            normalizedStatus === "pending" ||
+            normalizedStatus === "request received"
+        ) {
+            statusClass = "status-pending";
+        }
+        else if (normalizedStatus === "accepted") {
+            statusClass = "status-accepted";
+        }
+        else if (normalizedStatus === "rejected") {
+            statusClass = "status-rejected";
+        }
+        else if (normalizedStatus === "cancelled") {
+            statusClass = "status-cancelled";
+        }
+        else if (normalizedStatus === "completed") {
+            statusClass = "status-completed";
+        }
+
+        // Format booking creation date
+        const bookingDate = booking.createdAt
+            ? new Date(booking.createdAt).toLocaleDateString(
+                "en-IN",
+                {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                }
+            )
+            : "N/A";
+
+        // Format amount
+        const amount = Number(
+            booking.total ||
+            booking.totalAmount ||
+            booking.amount ||
+            booking.price ||
+            0
+        );
+
+        return `
+            <tr>
+
+                <td>
+                    <strong>${esc(booking.name || "Unknown")}</strong>
+                </td>
+
+                <td>
+                    ${esc(booking.packageName || "Unknown Package")}
+                </td>
+
+                <td>
+                    ${esc(bookingDate)}
+                </td>
+
+                <td>
+                    <strong>₹${amount.toLocaleString("en-IN")}</strong>
+                </td>
+
+                <td>
+                    <span class="booking-status ${statusClass}">
+                        ${esc(status)}
+                    </span>
+                </td>
+
+                <td>
+                    <a
+                        href="Admin/manage-bookings.html"
+                        class="view-details-btn"
+                        title="View booking ${esc(booking.id || "")}"
+                    >
+                        View Details
+                    </a>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+}
+
+// Load recent bookings
+renderRecentBookings();
+
+
+// LOGOUT
+function logout() {
+    sessionStorage.removeItem("isAdmin");
+    sessionStorage.removeItem("currentAdmin");
+    window.location.href = "../Login.html";
+}
+
+</script>
+
+</body>
+</html>

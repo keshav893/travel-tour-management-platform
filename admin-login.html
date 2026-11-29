@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate | Admin Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 35px 30px;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+        }
+
+        .logo {
+            text-align: center;
+            color: #3268a8;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 24px;
+            font-size: 23px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            background: #eaf0fc;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #3268a8;
+            background: white;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background: #3268a8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #214e85;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #168544;
+        }
+
+        .bottom-text {
+            text-align: center;
+            margin-top: 22px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .bottom-text a {
+            color: #3268a8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 480px) {
+            .login-card {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <div class="logo">TravelMate</div>
+
+        <p class="subtitle">
+            Welcome Admin! Please login to continue.
+        </p>
+
+        <h2>Admin Login</h2>
+
+        <form id="adminLoginForm">
+
+            <div class="input-group">
+                <input
+                    type="email"
+                    id="adminEmail"
+                    placeholder="Enter Admin Gmail Address"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <input
+                    type="password"
+                    id="adminPassword"
+                    placeholder="Enter Password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login as Admin
+            </button>
+
+        </form>
+
+        <p id="adminMessage" class="message"></p>
+
+        <p class="bottom-text">
+            Not an Admin?
+            <a href="../Login.html">Back to User Login</a>
+        </p>
+
+    </div>
+
+    <script>
+
+        function validGmail(email) {
+            return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email);
+        }
+
+        document.getElementById("adminLoginForm")
+        .addEventListener("submit", function(e) {
+
+            e.preventDefault();
+
+            const email = document.getElementById("adminEmail")
+                .value.trim().toLowerCase();
+
+            const password = document.getElementById("adminPassword").value;
+
+            const message = document.getElementById("adminMessage");
+
+            if (!validGmail(email)) {
+                message.textContent = "Please enter a valid @gmail.com address.";
+                message.className = "message error";
+                return;
+            }
+
+            const admins = JSON.parse(
+                localStorage.getItem("tm_admins") || "[]"
+            );
+
+            const admin = admins.find(a =>
+                a.email.toLowerCase() === email &&
+                a.password === password
+            );
+
+            if (admin) {
+
+                sessionStorage.setItem("isAdmin", "true");
+
+                sessionStorage.setItem("currentAdmin", JSON.stringify({
+                    id: admin.id,
+                    name: admin.name,
+                    email: admin.email
+                }));
+
+                message.textContent = "Login Successful!";
+                message.className = "message success";
+
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 500);
+
+            } else {
+
+                message.textContent = "Invalid Admin Email or Password!";
+                message.className = "message error";
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

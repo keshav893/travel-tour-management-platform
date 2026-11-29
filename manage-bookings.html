@@ -1,0 +1,846 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bookings | TravelMate</title>
+    <link rel="stylesheet" href="admin.css">
+
+    <style>
+        .main-content h1 {
+            color: #19365f;
+            margin-bottom: 8px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0000000c;
+            border-left: 4px solid #2563eb;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            color: #19365f;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-card.pending { border-color: #e5a000; }
+        .stat-card.accepted { border-color: #168548; }
+        .stat-card.rejected { border-color: #dc4545; }
+
+        .filter-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .search-input, .filter-select {
+            padding: 12px 14px;
+            border: 1px solid #d5dce8;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filter-select {
+            min-width: 180px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        td { color: #334155; }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .accept-btn, .reject-btn, .update-btn,
+        .details-btn {
+            border: none;
+            padding: 9px 11px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .accept-btn { background: #168548; }
+        .reject-btn { background: #dc4545; }
+        .update-btn { background: #3268a8; }
+        .details-btn { background: #64748b; }
+
+        .accept-btn:hover { background: #116b39; }
+        .reject-btn:hover { background: #b92f2f; }
+        .update-btn:hover { background: #245487; }
+        .details-btn:hover { background: #475569; }
+
+        .status-select {
+            padding: 8px;
+            border: 1px solid #d5dce8;
+            border-radius: 6px;
+            max-width: 150px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .status.request-received,
+        .status.pending {
+            background: #fff0c2;
+            color: #946200;
+        }
+
+        .status.accepted {
+            background: #d9f5e2;
+            color: #137333;
+        }
+
+        .status.rejected {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .status.cancelled {
+            background: #e5e7eb;
+            color: #475569;
+        }
+
+        .status.completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        #bookingMessage {
+            margin-top: 15px;
+            font-weight: 600;
+            color: #168548;
+        }
+
+        /* BOOKING DETAILS MODAL */
+        .booking-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .booking-modal[hidden] {
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #19365f;
+        }
+
+        .close-modal {
+            border: none;
+            background: #fee2e2;
+            color: #dc2626;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .modal-section {
+            margin-top: 20px;
+        }
+
+        .modal-section h3 {
+            color: #2563eb;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .modal-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .modal-row span { color: #64748b; }
+
+        .modal-row strong {
+            color: #1e293b;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-total {
+            margin-top: 20px;
+            background: #eff6ff;
+            padding: 17px;
+            border-radius: 9px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-total strong {
+            color: #2563eb;
+            font-size: 21px;
+        }
+
+        .modal-close-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media(max-width: 900px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-container {
+                flex-direction: column;
+            }
+
+            .search-input, .filter-select {
+                width: 100%;
+            }
+
+            .modal-content { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<script>
+    if (sessionStorage.getItem("isAdmin") !== "true") {
+        window.location.href = "../admin-login.html";
+    }
+</script>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <h2>TravelMate</h2>
+        <p>Admin Panel</p>
+
+        <a href="../dashboard.html">Dashboard</a>
+        <a href="manage-bookings.html">Manage Bookings</a>
+
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <h1>Manage Bookings</h1>
+        <p>Search, filter and manage customer booking requests.</p>
+
+        <!-- BOOKING STATISTICS -->
+        <div class="stats-container">
+
+            <div class="stat-card">
+                <h3>Total Bookings</h3>
+                <p id="totalBookings">0</p>
+            </div>
+
+            <div class="stat-card pending">
+                <h3>Pending Bookings</h3>
+                <p id="pendingBookings">0</p>
+            </div>
+
+            <div class="stat-card accepted">
+                <h3>Accepted Bookings</h3>
+                <p id="acceptedBookings">0</p>
+            </div>
+
+            <div class="stat-card rejected">
+                <h3>Rejected Bookings</h3>
+                <p id="rejectedBookings">0</p>
+            </div>
+
+        </div>
+
+        <!-- SEARCH AND FILTER -->
+        <div class="filter-container">
+
+            <input
+                type="text"
+                id="bookingSearch"
+                class="search-input"
+                placeholder="Search by name, email or booking ID..."
+            >
+
+            <select id="statusFilter" class="filter-select">
+                <option value="all">All Statuses</option>
+                <option value="request received">Request received</option>
+                <option value="pending">Pending</option>
+                <option value="accepted">Accepted</option>
+                <option value="rejected">Rejected</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="completed">Completed</option>
+            </select>
+
+        </div>
+
+        <!-- BOOKINGS TABLE -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>User</th>
+                        <th>Package</th>
+                        <th>Travel Date</th>
+                        <th>Travellers</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bookingTable">
+                    <tr>
+                        <td colspan="8" class="empty-row">
+                            Loading bookings...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="bookingMessage" aria-live="polite"></p>
+
+    </main>
+</div>
+
+<!-- BOOKING DETAILS MODAL -->
+<div class="booking-modal" id="bookingDetailsModal" hidden>
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Booking Details</h2>
+            <button type="button" class="close-modal"
+                id="closeBookingModal" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="modal-section">
+            <h3>Customer Information</h3>
+            <div class="modal-row"><span>Booking ID</span><strong id="modalId"></strong></div>
+            <div class="modal-row"><span>Customer Name</span><strong id="modalName"></strong></div>
+            <div class="modal-row"><span>Email</span><strong id="modalEmail"></strong></div>
+            <div class="modal-row"><span>Booking Date</span><strong id="modalBookingDate"></strong></div>
+        </div>
+
+        <div class="modal-section">
+            <h3>Package Information</h3>
+            <div class="modal-row"><span>Package</span><strong id="modalPackage"></strong></div>
+            <div class="modal-row"><span>From</span><strong id="modalFrom"></strong></div>
+            <div class="modal-row"><span>Destination</span><strong id="modalDestination"></strong></div>
+            <div class="modal-row"><span>Travel Date</span><strong id="modalTravelDate"></strong></div>
+            <div class="modal-row"><span>Travellers</span><strong id="modalTravellers"></strong></div>
+            <div class="modal-row"><span>Status</span><strong id="modalStatus"></strong></div>
+        </div>
+
+        <div class="modal-total">
+            <span>Total Amount</span>
+            <strong id="modalTotal"></strong>
+        </div>
+
+        <button type="button" class="modal-close-btn"
+            id="modalDone">Close Details</button>
+
+    </div>
+</div>
+
+<script>
+    // GET BOOKINGS FROM LOCAL STORAGE
+    function getBookings() {
+        try {
+            const data = JSON.parse(
+                localStorage.getItem("tm_bookings") || "[]"
+            );
+
+            return Array.isArray(data) ? data : [];
+
+        } catch (error) {
+            console.error("Booking data error:", error);
+            return [];
+        }
+    }
+
+    // SAFE HTML DISPLAY
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // FORMAT DATE
+    function formatDate(value) {
+        if (!value) return "N/A";
+
+        const date = new Date(
+            /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+                ? value + "T00:00:00"
+                : value
+        );
+
+        if (isNaN(date.getTime())) return "N/A";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    // FORMAT MONEY
+    function formatMoney(value) {
+        const amount = Number(value || 0);
+
+        return "₹" + (Number.isFinite(amount) ? amount : 0)
+            .toLocaleString("en-IN");
+    }
+
+    // UPDATE STATISTICS
+    function updateStatistics(bookings) {
+
+        document.getElementById("totalBookings").textContent =
+            bookings.length;
+
+        document.getElementById("pendingBookings").textContent =
+            bookings.filter(booking =>
+                ["pending", "request received"].includes(
+                    String(booking.status || "Request received").toLowerCase()
+                )
+            ).length;
+
+        document.getElementById("acceptedBookings").textContent =
+            bookings.filter(booking =>
+                String(booking.status || "").toLowerCase() === "accepted"
+            ).length;
+
+        document.getElementById("rejectedBookings").textContent =
+            bookings.filter(booking =>
+                String(booking.status || "").toLowerCase() === "rejected"
+            ).length;
+    }
+
+    // FILTER AND DISPLAY BOOKINGS
+    function renderBookings() {
+
+        const bookings = getBookings();
+        const table = document.getElementById("bookingTable");
+
+        updateStatistics(bookings);
+
+        const searchText = document.getElementById("bookingSearch")
+            .value.trim().toLowerCase();
+
+        const selectedStatus = document.getElementById("statusFilter")
+            .value;
+
+        const filteredBookings = bookings.filter(booking => {
+
+            const name = String(booking.name || "").toLowerCase();
+            const email = String(booking.email || "").toLowerCase();
+            const id = String(booking.id || "").toLowerCase();
+            const packageName = String(booking.packageName || "").toLowerCase();
+
+            const matchesSearch =
+                name.includes(searchText) ||
+                email.includes(searchText) ||
+                id.includes(searchText) ||
+                packageName.includes(searchText);
+
+            const status = String(
+                booking.status || "Request received"
+            ).toLowerCase();
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filteredBookings.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty-row">
+                        No matching bookings found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = filteredBookings.map(booking => {
+
+            const status = String(
+                booking.status || "Request received"
+            );
+
+            const normalized = status.toLowerCase();
+
+            const isPending = [
+                "pending",
+                "request received"
+            ].includes(normalized);
+
+            const statusClass = normalized.replace(/[^a-z0-9]+/g, "-");
+
+            return `
+                <tr>
+                    <td>${escapeHTML(booking.id || "N/A")}</td>
+
+                    <td>
+                        <strong>${escapeHTML(booking.name || "User")}</strong><br>
+                        <small>${escapeHTML(booking.email || "")}</small>
+                    </td>
+
+                    <td>${escapeHTML(booking.packageName || "Package")}</td>
+
+                    <td>${escapeHTML(formatDate(booking.date))}</td>
+
+                    <td>${escapeHTML(booking.travellers || 1)}</td>
+
+                    <td>${formatMoney(booking.total)}</td>
+
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            ${
+                                isPending
+                                ? `
+                                    <button class="accept-btn"
+                                        data-id="${escapeHTML(booking.id)}"
+                                        data-status="Accepted">
+                                        Accept
+                                    </button>
+
+                                    <button class="reject-btn"
+                                        data-id="${escapeHTML(booking.id)}"
+                                        data-status="Rejected">
+                                        Reject
+                                    </button>
+                                `
+                                : ""
+                            }
+
+                            <select class="status-select"
+                                data-select-id="${escapeHTML(booking.id)}"
+                                aria-label="Choose booking status">
+
+                                <option value="Request received"
+                                    ${status === "Request received" ? "selected" : ""}>
+                                    Request received
+                                </option>
+
+                                <option value="Pending"
+                                    ${status === "Pending" ? "selected" : ""}>
+                                    Pending
+                                </option>
+
+                                <option value="Accepted"
+                                    ${status === "Accepted" ? "selected" : ""}>
+                                    Accepted
+                                </option>
+
+                                <option value="Rejected"
+                                    ${status === "Rejected" ? "selected" : ""}>
+                                    Rejected
+                                </option>
+
+                                <option value="Cancelled"
+                                    ${status === "Cancelled" ? "selected" : ""}>
+                                    Cancelled
+                                </option>
+
+                                <option value="Completed"
+                                    ${status === "Completed" ? "selected" : ""}>
+                                    Completed
+                                </option>
+
+                            </select>
+
+                            <button class="update-btn"
+                                data-update-id="${escapeHTML(booking.id)}">
+                                Update
+                            </button>
+
+                            <button class="details-btn"
+                                data-details-id="${escapeHTML(booking.id)}">
+                                Details
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    // UPDATE BOOKING STATUS
+    function updateBookingStatus(id, newStatus) {
+
+        const bookings = getBookings();
+
+        const index = bookings.findIndex(
+            booking => String(booking.id) === String(id)
+        );
+
+        if (index === -1) {
+            alert("Booking not found!");
+            return;
+        }
+
+        bookings[index].status = newStatus;
+
+        try {
+            localStorage.setItem(
+                "tm_bookings",
+                JSON.stringify(bookings)
+            );
+
+            renderBookings();
+
+            document.getElementById("bookingMessage").textContent =
+                "Booking status successfully updated to " + newStatus + ".";
+
+        } catch (error) {
+            alert("Could not save booking status.");
+            console.error(error);
+        }
+    }
+
+    // TABLE BUTTON ACTIONS
+    document.getElementById("bookingTable")
+        .addEventListener("click", function(event) {
+
+            const button = event.target.closest("button");
+            if (!button) return;
+
+            // ACCEPT OR REJECT
+            if (button.dataset.status) {
+                updateBookingStatus(
+                    button.dataset.id,
+                    button.dataset.status
+                );
+                return;
+            }
+
+            // UPDATE FROM DROPDOWN
+            if (button.dataset.updateId) {
+                const row = button.closest("tr");
+                const select = row.querySelector(".status-select");
+
+                if (select) {
+                    updateBookingStatus(
+                        button.dataset.updateId,
+                        select.value
+                    );
+                }
+                return;
+            }
+
+            // VIEW DETAILS
+            if (button.dataset.detailsId) {
+                openBookingDetails(button.dataset.detailsId);
+            }
+        });
+
+    // SEARCH AND FILTER EVENTS
+    document.getElementById("bookingSearch")
+        .addEventListener("input", renderBookings);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", renderBookings);
+
+    // BOOKING DETAILS MODAL
+    const bookingModal = document.getElementById(
+        "bookingDetailsModal"
+    );
+
+    function setModalText(id, value) {
+        document.getElementById(id).textContent = value || "N/A";
+    }
+
+    function openBookingDetails(bookingId) {
+
+        const bookings = getBookings();
+
+        const booking = bookings.find(
+            item => String(item.id) === String(bookingId)
+        );
+
+        if (!booking) {
+            alert("Booking not found!");
+            return;
+        }
+
+        setModalText("modalId", booking.id);
+        setModalText("modalName", booking.name);
+        setModalText("modalEmail", booking.email);
+        setModalText("modalBookingDate", formatDate(booking.createdAt));
+
+        setModalText("modalPackage", booking.packageName);
+        setModalText("modalFrom", booking.from);
+        setModalText("modalDestination", booking.destination);
+        setModalText("modalTravelDate", formatDate(booking.date));
+        setModalText("modalTravellers", booking.travellers);
+        setModalText(
+            "modalStatus",
+            booking.status || "Request received"
+        );
+
+        setModalText("modalTotal", formatMoney(booking.total));
+
+        bookingModal.hidden = false;
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeBookingDetails() {
+        bookingModal.hidden = true;
+        document.body.style.overflow = "";
+    }
+
+    document.getElementById("closeBookingModal")
+        .addEventListener("click", closeBookingDetails);
+
+    document.getElementById("modalDone")
+        .addEventListener("click", closeBookingDetails);
+
+    bookingModal.addEventListener("click", function(event) {
+        if (event.target === bookingModal) {
+            closeBookingDetails();
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !bookingModal.hidden) {
+            closeBookingDetails();
+        }
+    });
+
+    // LOGOUT
+    function logout() {
+        sessionStorage.removeItem("isAdmin");
+        sessionStorage.removeItem("currentAdmin");
+        window.location.href = "../admin-login.html";
+    }
+
+    // INITIAL LOAD
+    renderBookings();
+
+    // REFRESH WHEN ANOTHER TAB CHANGES BOOKINGS
+    window.addEventListener("storage", function(event) {
+        if (event.key === "tm_bookings") {
+            renderBookings();
+        }
+    });
+</script>
+
+</body>
+</html>

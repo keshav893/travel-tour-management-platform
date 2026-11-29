@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TravelMate | Tour Packages</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="index.html">
+            Travel<span>Mate</span>
+        </a>
+
+        <div class="nav-links"></div>
+    </nav>
+
+    <main>
+
+        <section class="banner">
+            <h1>Explore Tour Packages</h1>
+            <p>
+                Compare sample packages, routes, inclusions and prices.
+            </p>
+        </section>
+
+        <section class="container">
+
+            <div class="filters">
+
+                <div class="field">
+                    <label for="searchPackages">
+                        Search by destination or package
+                    </label>
+
+                    <input
+                        id="searchPackages"
+                        placeholder="Try Goa, Jaipur, mountains..."
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="filterTag">Travel style</label>
+
+                    <select id="filterTag">
+                        <option value="all">All styles</option>
+                        <option>Beach</option>
+                        <option>Culture</option>
+                        <option>Heritage</option>
+                        <option>Mountains</option>
+                        <option>Nature</option>
+                        <option>Spiritual</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="sortPrice">Sort by price</label>
+
+                    <select id="sortPrice">
+                        <option value="recommended">Recommended</option>
+                        <option value="low">Price: low to high</option>
+                        <option value="high">Price: high to low</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div id="packageGrid" class="card-grid"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 TravelMate · Explore more, worry less.</p>
+
+        <p
+            class="small"
+            style="color: #cbd5e1; margin-top: 5px;"
+        >
+            Student project demo · Prices and bookings are illustrative, not live travel inventory.
+        </p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TravelMate | My Travel Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+
+    <style>
+        :root {
+            --travel-blue: #2563eb;
+            --travel-dark: #17365d;
+            --travel-muted: #64748b;
+            --travel-bg: #f3f6fb;
+            --travel-border: #e2e8f0;
+            --travel-green: #15803d;
+        }
+
+        body {
+            background: var(--travel-bg);
+            color: #172b4d;
+        }
+
+        .dashboard-container {
+            width: min(1160px, 92%);
+            margin: 32px auto 60px;
+        }
+
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-top h1 {
+            font-size: clamp(25px, 4vw, 34px);
+            margin: 0 0 8px;
+        }
+
+        .dashboard-top p {
+            color: var(--travel-muted);
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .travel-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 17px;
+            border-radius: 10px;
+            background: var(--travel-blue);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            border: 1px solid var(--travel-blue);
+            cursor: pointer;
+            transition: transform .2s, background .2s;
+        }
+
+        .travel-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .travel-btn.secondary {
+            background: white;
+            color: var(--travel-dark);
+            border-color: var(--travel-border);
+        }
+
+        .travel-btn.secondary:hover {
+            background: #eff6ff;
+        }
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            padding: 32px;
+            border-radius: 22px;
+            color: white;
+            background:
+                linear-gradient(110deg, rgba(15, 40, 82, .97), rgba(37, 99, 235, .86)),
+                url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1500&q=80")
+                center/cover;
+            margin-bottom: 24px;
+        }
+
+        .welcome-banner::after {
+            content: "✈";
+            position: absolute;
+            right: 35px;
+            bottom: -45px;
+            font-size: 170px;
+            opacity: .12;
+            transform: rotate(-12deg);
+            pointer-events: none;
+        }
+
+        .welcome-banner h2 {
+            position: relative;
+            z-index: 1;
+            font-size: clamp(23px, 4vw, 34px);
+            margin: 0 0 12px;
+        }
+
+        .welcome-banner p {
+            position: relative;
+            z-index: 1;
+            max-width: 590px;
+            line-height: 1.8;
+            color: #e0eaff;
+            margin: 0 0 22px;
+        }
+
+        .welcome-banner .travel-btn {
+            position: relative;
+            z-index: 1;
+            background: white;
+            color: #1d4ed8;
+            border-color: white;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 27px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 21px;
+            border: 1px solid var(--travel-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, .025);
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: #eff6ff;
+            border-radius: 12px;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 25px;
+            margin: 0 0 6px;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            color: var(--travel-muted);
+            margin: 0;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .dashboard-panel {
+            background: white;
+            border: 1px solid var(--travel-border);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, .025);
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .panel-heading h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .panel-heading a {
+            color: var(--travel-blue);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .profile-summary {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--travel-border);
+        }
+
+        .profile-avatar {
+            width: 65px;
+            height: 65px;
+            flex: 0 0 65px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #1d4ed8;
+            background: #dbeafe;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .profile-summary h3 {
+            font-size: 19px;
+            margin: 0 0 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-summary p {
+            color: var(--travel-muted);
+            font-size: 12px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .account-status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 5px 9px;
+            color: var(--travel-green);
+            background: #f0fdf4;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .profile-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .profile-form-grid .field {
+            margin-bottom: 0;
+        }
+
+        .profile-form-grid .field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .profile-form-grid label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .profile-form-grid input {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 44px;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: #172b4d;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .profile-form-grid input:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: var(--travel-blue);
+        }
+
+        .profile-form-grid input:disabled {
+            background: #f8fafc;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .profile-note {
+            color: var(--travel-muted);
+            font-size: 11px;
+            line-height: 1.7;
+            margin-top: 18px;
+        }
+
+        .quick-links {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px;
+            border: 1px solid var(--travel-border);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #172b4d;
+            transition: background .2s, border-color .2s;
+        }
+
+        .quick-link:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .quick-link-icon {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: grid;
+            place-items: center;
+            background: #eff6ff;
+            border-radius: 11px;
+            font-size: 21px;
+        }
+
+        .quick-link strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .quick-link small {
+            display: block;
+            color: var(--travel-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .quick-link .arrow {
+            margin-left: auto;
+            color: #94a3b8;
+            font-size: 20px;
+        }
+
+        .destination-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .destination-card {
+            overflow: hidden;
+            border: 1px solid var(--travel-border);
+            border-radius: 13px;
+            background: white;
+        }
+
+        .destination-card img {
+            display: block;
+            width: 100%;
+            height: 125px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+
+        .destination-info {
+            padding: 13px;
+        }
+
+        .destination-info h3 {
+            font-size: 13px;
+            margin: 0 0 6px;
+        }
+
+        .destination-info p {
+            color: var(--travel-muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin: 0 0 12px;
+        }
+
+        .destination-info a {
+            color: var(--travel-blue);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .travel-tip {
+            padding: 19px;
+            border-radius: 14px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+        }
+
+        .travel-tip h3 {
+            font-size: 15px;
+            margin: 0 0 10px;
+        }
+
+        .travel-tip p {
+            font-size: 12px;
+            line-height: 1.8;
+            color: #475569;
+            margin: 0;
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        #welcomeMessage,
+        #profileMessage {
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        #welcomeMessage:not(.hide),
+        #profileMessage:not(.hide) {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        #welcomeMessage a {
+            color: #166534;
+            font-weight: 700;
+        }
+
+        footer {
+            margin-top: 35px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .destination-card img {
+                height: 145px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .dashboard-container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .welcome-banner,
+            .dashboard-panel {
+                padding: 19px;
+            }
+
+            .welcome-banner::after {
+                right: 5px;
+                font-size: 115px;
+            }
+
+            .profile-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-form-grid .field.full-width {
+                grid-column: auto;
+            }
+
+            .destination-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .destination-card img {
+                height: 180px;
+            }
+
+            .dashboard-actions {
+                width: 100%;
+            }
+
+            .dashboard-actions .travel-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="index.html">
+            Travel<span>Mate</span>
+        </a>
+
+        <div class="nav-links"></div>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <!-- Welcome message controlled by the existing app.js -->
+        <div id="welcomeMessage" class="hide"></div>
+
+        <!-- Dashboard welcome banner -->
+        <section class="welcome-banner">
+            <h2>Your next adventure starts here ✈️</h2>
+
+            <p>
+                Welcome to your TravelMate dashboard. Manage your account,
+                discover new destinations and find a trip that matches your plans.
+            </p>
+
+            <a class="travel-btn" href="packages.html">
+                Explore Tour Packages →
+            </a>
+        </section>
+
+        <!-- Dashboard statistics -->
+        <section class="dashboard-stats">
+
+            <article class="stat-card">
+                <div class="stat-icon">🧳</div>
+                <h3 id="statBookings">0</h3>
+                <p>Total bookings saved in this browser</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">📅</div>
+                <h3 id="statUpcoming">0</h3>
+                <p>Upcoming trips in your saved bookings</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">🌍</div>
+                <h3>6+</h3>
+                <p>Sample travel packages to explore</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">👤</div>
+                <h3 id="statAccount">Active</h3>
+                <p>Local demo account status</p>
+            </article>
+
+        </section>
+
+        <div class="dashboard-layout">
+
+            <!-- Main column -->
+            <div>
+
+                <!-- Profile information -->
+                <section class="dashboard-panel" id="profileContent">
+
+                    <div class="panel-heading">
+                        <h2>Personal information</h2>
+                        <span style="font-size: 20px;">⚙️</span>
+                    </div>
+
+                    <div class="profile-summary">
+
+                        <div class="profile-avatar" id="profileInitial">
+                            T
+                        </div>
+
+                        <div>
+                            <h3 id="profileName">My Profile</h3>
+                            <p id="profileEmail" class="muted"></p>
+
+                            <span class="account-status">
+                                ● Demo account
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div id="profileMessage" class="hide"></div>
+
+                    <form id="profileForm">
+
+                        <div class="profile-form-grid">
+
+                            <div class="field">
+                                <label for="fullname">Full name</label>
+
+                                <input
+                                    id="fullname"
+                                    type="text"
+                                    required
+                                    minlength="2"
+                                    maxlength="60"
+                                    autocomplete="name"
+                                    placeholder="Enter your full name"
+                                    pattern="[A-Za-z]+([ '-][A-Za-z]+)*"
+                                    title="Use letters, spaces, hyphens or apostrophes only."
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="email">Gmail address</label>
+
+                                <input
+                                    id="email"
+                                    type="email"
+                                    required
+                                    autocomplete="email"
+                                    placeholder="you@gmail.com"
+                                    pattern="[a-zA-Z0-9._%+-]+@gmail\.com"
+                                    title="Please enter a valid Gmail address."
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="travel-btn" type="submit">
+                                Save Changes
+                            </button>
+
+                            <a class="travel-btn secondary" href="bookings.html">
+                                My Bookings
+                            </a>
+                        </div>
+
+                    </form>
+
+                    <p class="profile-note">
+                        Your profile and bookings are stored by this demo
+                        in your browser. Changes may not be available on
+                        another device or browser.
+                    </p>
+
+                </section>
+
+                <!-- Destination suggestions -->
+                <section class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <h2>Discover your next destination</h2>
+                        <a href="destinations.html">View all →</a>
+                    </div>
+
+                    <div class="destination-grid">
+
+                        <article class="destination-card">
+                            <img
+                                src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80"
+                                alt="Goa beach"
+                                loading="lazy"
+                            >
+
+                            <div class="destination-info">
+                                <h3>Goa</h3>
+                                <p>Sunny beaches and relaxing escapes.</p>
+                                <a href="destinations.html">Explore destination →</a>
+                            </div>
+                        </article>
+
+                        <article class="destination-card">
+                            <img
+                                src="https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=600&q=80"
+                                alt="Rajasthan heritage architecture"
+                                loading="lazy"
+                            >
+
+                            <div class="destination-info">
+                                <h3>Rajasthan</h3>
+                                <p>Royal forts, culture and heritage.</p>
+                                <a href="destinations.html">Explore destination →</a>
+                            </div>
+                        </article>
+
+                        <article class="destination-card">
+                            <img
+                                src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80"
+                                alt="Himalayan mountains"
+                                loading="lazy"
+                            >
+
+                            <div class="destination-info">
+                                <h3>Manali</h3>
+                                <p>Mountain views and fresh air.</p>
+                                <a href="destinations.html">Explore destination →</a>
+                            </div>
+                        </article>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- Sidebar -->
+            <aside>
+
+                <section class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <h2>Quick access</h2>
+                    </div>
+
+                    <div class="quick-links">
+
+                        <a class="quick-link" href="packages.html">
+                            <span class="quick-link-icon">🗺️</span>
+
+                            <span>
+                                <strong>Explore Packages</strong>
+                                <small>Compare trips and prices</small>
+                            </span>
+
+                            <span class="arrow">›</span>
+                        </a>
+
+                        <a class="quick-link" href="destinations.html">
+                            <span class="quick-link-icon">📍</span>
+
+                            <span>
+                                <strong>Destinations</strong>
+                                <small>Find your next getaway</small>
+                            </span>
+
+                            <span class="arrow">›</span>
+                        </a>
+
+                        <a class="quick-link" href="bookings.html">
+                            <span class="quick-link-icon">🎫</span>
+
+                            <span>
+                                <strong>My Bookings</strong>
+                                <small>Review saved bookings</small>
+                            </span>
+
+                            <span class="arrow">›</span>
+                        </a>
+
+                        <a class="quick-link" href="index.html">
+                            <span class="quick-link-icon">🏠</span>
+
+                            <span>
+                                <strong>Home</strong>
+                                <small>Return to TravelMate</small>
+                            </span>
+
+                            <span class="arrow">›</span>
+                        </a>
+
+                    </div>
+
+                </section>
+
+                <section class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <h2>Travel tip 💡</h2>
+                    </div>
+
+                    <div class="travel-tip">
+                        <h3>Plan before you travel</h3>
+
+                        <p>
+                            Choose your destination, compare package inclusions,
+                            check your travel dates and review the total estimated
+                            cost before saving a booking.
+                        </p>
+                    </div>
+
+                </section>
+
+                <section class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <h2>Ready to travel?</h2>
+                    </div>
+
+                    <p style="font-size: 13px; line-height: 1.8; color: #64748b;">
+                        Find a package that fits your budget and start planning
+                        your next memorable journey.
+                    </p>
+
+                    <a
+                        href="packages.html"
+                        class="travel-btn"
+                        style="width: 100%; box-sizing: border-box;"
+                    >
+                        Find My Trip →
+                    </a>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 TravelMate · Explore more, worry less.</p>
+
+        <p
+            class="small"
+            style="color: #cbd5e1; margin-top: 5px;"
+        >
+            Student project demo · Prices and bookings are illustrative,
+            not live travel inventory.
+        </p>
+    </footer>
+
+    <script>
+        // Update dashboard statistics from the demo's local booking data.
+        // This does not replace the registration, login or profile logic in app.js.
+        (function () {
+            const bookingsElement = document.getElementById("statBookings");
+            const upcomingElement = document.getElementById("statUpcoming");
+
+            try {
+                const storedBookings = JSON.parse(
+                    localStorage.getItem("tm_bookings") || "[]"
+                );
+
+                const bookings = Array.isArray(storedBookings)
+                    ? storedBookings
+                    : [];
+
+                bookingsElement.textContent = bookings.length;
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const upcoming = bookings.filter(function (booking) {
+                    const dateValue =
+                        booking.travelDate ||
+                        booking.date ||
+                        booking.startDate;
+
+                    if (!dateValue) {
+                        return false;
+                    }
+
+                    const travelDate = new Date(dateValue);
+
+                    return !Number.isNaN(travelDate.getTime()) &&
+                        travelDate >= today;
+                });
+
+                upcomingElement.textContent = upcoming.length;
+            } catch (error) {
+                bookingsElement.textContent = "—";
+                upcomingElement.textContent = "—";
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

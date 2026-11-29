@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate | Authentication</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    padding: 32px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px #0002;
+}
+
+.logo {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #3268a8;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin: 10px 0 25px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 12px 5px;
+    background: white;
+    color: #3268a8;
+    border: 1px solid #3268a8;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tabs button.active {
+    background: #3268a8;
+    color: white;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 8px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #3268a8;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #3268a8;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    background: #214e85;
+}
+
+.bottom-text {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+    color: #666;
+}
+
+.bottom-text a {
+    color: #3268a8;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+.message {
+    text-align: center;
+    font-size: 13px;
+    margin: 8px 0 12px;
+}
+
+.error {
+    color: #dc2626;
+}
+
+.success {
+    color: #168544;
+}
+
+.validation-list {
+    background: #f7f9fc;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 5px 0 12px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.valid {
+    color: green !important;
+}
+
+.invalid {
+    color: red !important;
+}
+
+.match-message {
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">TravelMate</div>
+    <p class="subtitle">Welcome! Please login to continue.</p>
+
+    <div class="tabs">
+        <button id="userTab" class="active"
+            onclick="showPanel('userLogin')">
+            Login as User
+        </button>
+
+        <button id="adminTab"
+            onclick="showPanel('adminLogin')">
+            Login as Admin
+        </button>
+    </div>
+
+    <!-- USER LOGIN -->
+    <div id="userLogin">
+
+        <h2>User Login</h2>
+
+        <form id="userLoginForm">
+
+            <input type="email" id="userEmail"
+                placeholder="Enter Gmail Address" required>
+
+            <input type="password" id="userPassword"
+                placeholder="Enter Password" required>
+
+            <button class="submit-btn" type="submit">
+                Login as User
+            </button>
+
+        </form>
+
+        <p id="userMessage" class="message"></p>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="register.html">Register Now</a>
+        </p>
+
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div id="adminLogin" class="hidden">
+
+        <h2>Admin Login</h2>
+
+        <form id="adminLoginForm">
+
+            <input type="email" id="adminEmail"
+                placeholder="Admin Gmail Address" required>
+
+            <input type="password" id="adminPassword"
+                placeholder="Admin Password" required>
+
+            <button class="submit-btn" type="submit">
+                Login as Admin
+            </button>
+
+        </form>
+
+        <p id="adminMessage" class="message"></p>
+
+        <p class="bottom-text">
+            Don't have an Admin Account?
+            <a href="#" onclick="showPanel('adminRegister'); return false;">
+                Register Now
+            </a>
+        </p>
+
+    </div>
+
+    <!-- ADMIN REGISTER -->
+    <div id="adminRegister" class="hidden">
+
+        <h2>Create Admin Account</h2>
+
+        <form id="adminRegisterForm">
+
+            <input type="text" id="regAdminName"
+                placeholder="Full Name"
+                pattern="[A-Za-z ]{2,50}"
+                title="Only letters and spaces allowed"
+                required>
+
+            <p id="nameMessage" class="message"></p>
+
+            <input type="email" id="regAdminEmail"
+                placeholder="Enter Gmail Address"
+                required>
+
+            <p id="emailMessage" class="message"></p>
+
+            <input type="password" id="regAdminPassword"
+                placeholder="Create Password" required>
+
+            <div class="validation-list">
+                <p id="lengthRule">✗ Minimum 8 characters</p>
+                <p id="upperRule">✗ One uppercase letter (A-Z)</p>
+                <p id="lowerRule">✗ One lowercase letter (a-z)</p>
+                <p id="numberRule">✗ One number (0-9)</p>
+                <p id="specialRule">✗ One special character (!@#$%)</p>
+            </div>
+
+            <input type="password" id="regAdminConfirm"
+                placeholder="Confirm Password" required>
+
+            <p id="matchMessage" class="match-message"></p>
+
+            <button class="submit-btn" type="submit">
+                Create Admin Account
+            </button>
+
+        </form>
+
+        <p id="registerMessage" class="message"></p>
+
+        <p class="bottom-text">
+            Already have an Admin Account?
+            <a href="#" onclick="showPanel('adminLogin'); return false;">
+                Login Now
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+// SWITCH PANELS
+function showPanel(panel) {
+
+    const panels = [
+        "userLogin",
+        "adminLogin",
+        "adminRegister"
+    ];
+
+    panels.forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+    });
+
+    document.getElementById(panel).classList.remove("hidden");
+
+    document.getElementById("userTab").classList.toggle(
+        "active", panel === "userLogin"
+    );
+
+    document.getElementById("adminTab").classList.toggle(
+        "active", panel !== "userLogin"
+    );
+}
+
+
+// MESSAGE FUNCTION
+function showMessage(id, message, success) {
+
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+
+    element.className = success
+        ? "message success"
+        : "message error";
+}
+
+
+// VALIDATION FUNCTIONS
+function validGmail(email) {
+    return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email);
+}
+
+function validName(name) {
+    return /^[A-Za-z ]{2,50}$/.test(name.trim());
+}
+
+function checkPassword(password) {
+
+    return {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password)
+    };
+}
+
+
+// LIVE NAME VALIDATION
+document.getElementById("regAdminName")
+.addEventListener("input", function() {
+
+    const valid = validName(this.value);
+
+    document.getElementById("nameMessage").textContent =
+        this.value.length === 0 ? "" :
+        valid ? "✓ Valid Name" :
+        "Only letters and spaces are allowed.";
+
+    document.getElementById("nameMessage").className =
+        valid ? "message success" : "message error";
+});
+
+
+// LIVE EMAIL VALIDATION
+document.getElementById("regAdminEmail")
+.addEventListener("input", function() {
+
+    const valid = validGmail(this.value);
+
+    document.getElementById("emailMessage").textContent =
+        this.value.length === 0 ? "" :
+        valid ? "✓ Valid Gmail Address" :
+        "Only @gmail.com addresses are allowed.";
+
+    document.getElementById("emailMessage").className =
+        valid ? "message success" : "message error";
+});
+
+
+// LIVE PASSWORD VALIDATION
+document.getElementById("regAdminPassword")
+.addEventListener("input", function() {
+
+    const rules = checkPassword(this.value);
+
+    function updateRule(id, valid, text) {
+
+        const element = document.getElementById(id);
+
+        element.textContent = (valid ? "✓ " : "✗ ") + text;
+        element.className = valid ? "valid" : "invalid";
+    }
+
+    updateRule("lengthRule", rules.length, "Minimum 8 characters");
+    updateRule("upperRule", rules.upper, "One uppercase letter (A-Z)");
+    updateRule("lowerRule", rules.lower, "One lowercase letter (a-z)");
+    updateRule("numberRule", rules.number, "One number (0-9)");
+    updateRule("specialRule", rules.special, "One special character (!@#$%)");
+
+    checkPasswordMatch();
+});
+
+
+// PASSWORD MATCH CHECK
+document.getElementById("regAdminConfirm")
+.addEventListener("input", checkPasswordMatch);
+
+function checkPasswordMatch() {
+
+    const password = document.getElementById("regAdminPassword").value;
+    const confirm = document.getElementById("regAdminConfirm").value;
+
+    const message = document.getElementById("matchMessage");
+
+    if (!confirm) {
+        message.textContent = "";
+    }
+    else if (password === confirm) {
+        message.textContent = "✓ Password Match";
+        message.className = "match-message success";
+    }
+    else {
+        message.textContent = "✗ Password Don't Match";
+        message.className = "match-message error";
+    }
+}
+
+
+
+
+// USER LOGIN - MATCH WITH REGISTER.HTML
+document.getElementById("userLoginForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById("userEmail")
+        .value.trim().toLowerCase();
+
+    const password = document.getElementById("userPassword").value;
+
+    if (!validGmail(email)) {
+        showMessage(
+            "userMessage",
+            "Please use a valid @gmail.com address.",
+            false
+        );
+        return;
+    }
+
+    try {
+
+        // Generate SHA-256 password hash
+        const bytes = new TextEncoder().encode(password);
+
+        const digest = await crypto.subtle.digest(
+            "SHA-256",
+            bytes
+        );
+
+        const hashedPassword = [...new Uint8Array(digest)]
+            .map(byte => byte.toString(16).padStart(2, "0"))
+            .join("");
+
+        // Get registered users
+        const users = JSON.parse(
+            localStorage.getItem("tm_users")
+        ) || [];
+
+        // Match email and passwordHash
+        const user = users.find(u =>
+            u.email.toLowerCase() === email &&
+            u.passwordHash === hashedPassword
+        );
+
+        if (user) {
+
+            // Save logged-in user
+            localStorage.setItem(
+                "tm_current_user",
+                JSON.stringify({
+                    name: user.name,
+                    email: user.email
+                })
+            );
+
+            // Redirect to homepage
+            window.location.href = "index.html";
+
+        } else {
+
+            showMessage(
+                "userMessage",
+                "Invalid User Email or Password!",
+                false
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Login Error:", error);
+
+        showMessage(
+            "userMessage",
+            "Password verification failed. Please try again.",
+            false
+        );
+    }
+
+});
+
+// ADMIN REGISTRATION
+document.getElementById("adminRegisterForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const name = document.getElementById("regAdminName").value.trim();
+    const email = document.getElementById("regAdminEmail").value.trim();
+    const password = document.getElementById("regAdminPassword").value;
+    const confirm = document.getElementById("regAdminConfirm").value;
+
+    if (!validName(name)) {
+        showMessage("registerMessage", "Only letters and spaces are allowed in name.", false);
+        return;
+    }
+
+    if (!validGmail(email)) {
+        showMessage("registerMessage", "Only @gmail.com addresses are allowed.", false);
+        return;
+    }
+
+    const rules = checkPassword(password);
+
+    if (!Object.values(rules).every(Boolean)) {
+        showMessage("registerMessage", "Please fulfill all password requirements.", false);
+        return;
+    }
+
+    if (password !== confirm) {
+        showMessage("registerMessage", "Password Don't Match!", false);
+        return;
+    }
+
+    let admins = JSON.parse(localStorage.getItem("tm_admins")) || [];
+
+    if (admins.some(a => a.email.toLowerCase() === email.toLowerCase())) {
+        showMessage("registerMessage", "Admin account already exists!", false);
+        return;
+    }
+
+    const newAdmin = {
+        id: Date.now(),
+        name: name,
+        email: email,
+        password: password
+    };
+
+    admins.push(newAdmin);
+
+    localStorage.setItem("tm_admins", JSON.stringify(admins));
+
+    document.getElementById("adminRegisterForm").reset();
+
+    document.getElementById("nameMessage").textContent = "";
+    document.getElementById("emailMessage").textContent = "";
+    document.getElementById("matchMessage").textContent = "";
+
+    document.querySelectorAll(".validation-list p").forEach(rule => {
+        rule.className = "";
+        rule.textContent = "✗ " + rule.textContent.replace(/^[✓✗] /, "");
+    });
+
+    showMessage("registerMessage", "Admin Account Created Successfully! Please Login.", true);
+
+    setTimeout(() => {
+        showPanel("adminLogin");
+    }, 1500);
+});
+
+
+// ADMIN LOGIN
+document.getElementById("adminLoginForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+
+    if (!validGmail(email)) {
+        showMessage("adminMessage", "Only @gmail.com addresses are allowed.", false);
+        return;
+    }
+
+    const admins = JSON.parse(localStorage.getItem("tm_admins")) || [];
+
+    const admin = admins.find(a =>
+        a.email.toLowerCase() === email.toLowerCase() &&
+        a.password === password
+    );
+
+    if (admin) {
+
+        sessionStorage.setItem("isAdmin", "true");
+
+        sessionStorage.setItem("currentAdmin", JSON.stringify({
+            id: admin.id,
+            name: admin.name,
+            email: admin.email
+        }));
+
+        // ADMIN DASHBOARD REDIRECT
+        window.location.href = "Admin/dashboard.html";
+
+    } else {
+
+        showMessage("adminMessage", "Invalid Admin Email or Password!", false);
+    }
+});
+
+</script>
+
+</body>
+</html>

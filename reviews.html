@@ -1,0 +1,246 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate - Package Reviews</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #f3f6fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .review-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .review-box, .review-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .stars {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .star {
+            font-size: 32px;
+            cursor: pointer;
+            color: #ccc;
+        }
+
+        .star.active {
+            color: #f5a623;
+        }
+
+        .review-btn {
+            background: #203b60;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .review-btn:hover {
+            background: #315782;
+        }
+
+        .review-rating {
+            color: #f5a623;
+            font-size: 20px;
+        }
+
+        .review-meta {
+            color: #777;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="review-container">
+        <h1>⭐ Package Reviews & Ratings</h1>
+        <p>Share your travel experience with other users.</p>
+
+        <div class="review-box">
+            <h2>Write a Review</h2>
+
+            <select id="packageSelect">
+                <option value="">Select Package</option>
+            </select>
+
+            <div>
+                <strong>Your Rating:</strong>
+                <div class="stars" id="starContainer">
+                    <span class="star" data-rating="1">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="5">★</span>
+                </div>
+            </div>
+
+            <textarea id="reviewText"
+                placeholder="Write your travel experience..."></textarea>
+
+            <button class="review-btn" onclick="submitReview()">
+                Submit Review
+            </button>
+        </div>
+
+        <h2>Customer Reviews</h2>
+        <div id="reviewsList"></div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+        let selectedRating = 0;
+
+        const packageSelect = document.getElementById("packageSelect");
+        const starElements = document.querySelectorAll(".star");
+
+        function loadPackages() {
+            const packages = window.TRAVELMATE_PACKAGES || [];
+
+            packages.forEach(pkg => {
+                const option = document.createElement("option");
+                option.value = pkg.id;
+                option.textContent = pkg.name;
+                packageSelect.appendChild(option);
+            });
+        }
+
+        starElements.forEach(star => {
+            star.addEventListener("click", function () {
+                selectedRating = Number(this.dataset.rating);
+
+                starElements.forEach(item => {
+                    item.classList.toggle(
+                        "active",
+                        Number(item.dataset.rating) <= selectedRating
+                    );
+                });
+            });
+        });
+
+        function getReviews() {
+            try {
+                return JSON.parse(localStorage.getItem("tm_reviews")) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function submitReview() {
+            const user = currentUser();
+            const packageId = packageSelect.value;
+            const reviewText = document.getElementById("reviewText").value.trim();
+
+            if (!user) {
+                alert("Please login first.");
+                location.href = "Login.html";
+                return;
+            }
+
+            if (!packageId || selectedRating === 0 || !reviewText) {
+                alert("Please select a package, rating and write a review.");
+                return;
+            }
+
+            const reviews = getReviews();
+
+            reviews.push({
+                id: Date.now(),
+                packageId: packageId,
+                userName: user.name,
+                email: user.email,
+                rating: selectedRating,
+                comment: reviewText,
+                date: new Date().toISOString()
+            });
+
+            localStorage.setItem("tm_reviews", JSON.stringify(reviews));
+
+            alert("Review submitted successfully!");
+
+            document.getElementById("reviewText").value = "";
+            packageSelect.value = "";
+            selectedRating = 0;
+
+            starElements.forEach(star => star.classList.remove("active"));
+
+            displayReviews();
+        }
+
+        function displayReviews() {
+            const reviews = getReviews();
+            const packages = window.TRAVELMATE_PACKAGES || [];
+            const container = document.getElementById("reviewsList");
+
+            if (reviews.length === 0) {
+                container.innerHTML = "<p>No reviews yet. Be the first to review!</p>";
+                return;
+            }
+
+            container.innerHTML = reviews.slice().reverse().map(review => {
+                const pkg = packages.find(p => String(p.id) === String(review.packageId));
+                const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[char]));
+
+                return `
+                    <div class="review-card">
+                        <h3>${safe(pkg ? pkg.name : "Travel Package")}</h3>
+                        <div class="review-rating">
+                            ${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}
+                        </div>
+                        <p>${safe(review.comment)}</p>
+                        <div class="review-meta">
+                            By ${safe(review.userName)} |
+                            ${new Date(review.date).toLocaleDateString()}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadPackages();
+            displayReviews();
+        });
+    </script>
+
+</body>
+</html>
+```

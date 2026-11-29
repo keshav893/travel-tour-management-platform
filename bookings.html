@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TravelMate | My Bookings</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+
+    <style>
+        .bookings-container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .bookings-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bookings-heading h1 {
+            color: #183153;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .bookings-heading p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .cancel-booking-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+
+        .cancel-booking-btn:hover {
+            background: #991b1b;
+        }
+
+        .cancel-booking-btn:focus-visible {
+            outline: 2px solid #183153;
+            outline-offset: 3px;
+        }
+
+        .cancelled-label {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-wrap th,
+        .table-wrap td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #dbe4ef;
+        }
+
+        .table-wrap th {
+            background: #183153;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .table-wrap tbody tr:hover {
+            background: #f4f7fb;
+        }
+
+        @media (max-width: 600px) {
+            .bookings-heading h1 {
+                font-size: 26px;
+            }
+
+            .bookings-container {
+                margin: 25px auto;
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="index.html">
+            Travel<span>Mate</span>
+        </a>
+
+        <div class="nav-links"></div>
+    </nav>
+
+    <main>
+        <section class="bookings-container">
+
+            <div class="bookings-heading">
+                <h1>My Bookings</h1>
+                <p>
+                    View your travel bookings and cancel a booking when needed.
+                </p>
+            </div>
+
+            <div id="bookingsList"></div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 TravelMate · Explore more, worry less.</p>
+
+        <p class="small" style="color: #cbd5e1; margin-top: 5px;">
+            Student project demo · Prices and bookings are illustrative,
+            not live travel inventory.
+        </p>
+    </footer>
+
+</body>
+</html>

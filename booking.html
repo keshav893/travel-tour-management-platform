@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TravelMate | Booking</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="index.html">
+            Travel<span>Mate</span>
+        </a>
+
+        <div class="nav-links"></div>
+    </nav>
+
+    <main>
+        <section class="container">
+
+            <div class="section-title">
+                <h1>Plan your booking</h1>
+                <p>
+                    Enter trip details to calculate an estimate and save a demo booking.
+                </p>
+            </div>
+
+            <div class="layout">
+
+                <section class="panel">
+                    <h2>Traveller details</h2>
+
+                    <div id="formMessage" class="hide"></div>
+
+                    <form id="bookingForm">
+
+                        <div class="field">
+                            <label for="bookerName">Full name</label>
+                            <input
+                                id="bookerName"
+                                required
+                                readonly
+                                placeholder="Log in first"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="bookerEmail">Email address</label>
+                            <input
+                                id="bookerEmail"
+                                type="email"
+                                required
+                                readonly
+                                placeholder="Log in first"
+                            >
+                        </div>
+
+                        <!-- Identity document upload -->
+                        <div class="field">
+                            <label for="aadhaarCard">
+                                Identity Document (Demo Verification)
+                            </label>
+
+                            <input
+                                type="file"
+                                id="aadhaarCard"
+                                name="aadhaarCard"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                required
+                            >
+
+                            <small>
+                                For this demo, use a dummy identity document.
+                                Accepted formats: PDF, JPG, PNG. Maximum size: 5 MB.
+                            </small>
+
+                            <div
+                                id="aadhaarMessage"
+                                class="hide"
+                                role="status"
+                                aria-live="polite"
+                                style="margin-top: 10px;"
+                            ></div>
+                        </div>
+
+                        <div class="field">
+                            <label for="travelDate">Departure date</label>
+                            <input
+                                id="travelDate"
+                                type="date"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="travellers">Number of travellers</label>
+
+                            <select id="travellers" required>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+
+                            <small>
+                                For this demo, one booking supports 1–10 travellers.
+                            </small>
+                        </div>
+
+                        <label class="inline-check">
+                            <input type="checkbox" required>
+
+                            <span>
+                                I understand this creates a demo booking request only.
+                                No real ticket, hotel reservation or payment is made.
+                            </span>
+                        </label>
+
+                        <button type="submit">
+                            Confirm Demo Booking
+                        </button>
+
+                    </form>
+
+                    <p class="form-foot">
+                        Need an account?
+                        <a href="register.html">Sign up</a>
+                        ·
+                        <a href="Login.html">Log in</a>
+                    </p>
+
+                </section>
+
+                <aside class="panel">
+                    <h2>Package summary</h2>
+
+                    <div id="bookingPackage"></div>
+                </aside>
+
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 TravelMate · Explore more, worry less.</p>
+
+        <p
+            class="small"
+            style="color: #cbd5e1; margin-top: 5px;"
+        >
+            Student project demo · Prices and bookings are illustrative,
+            not live travel inventory.
+        </p>
+    </footer>
+
+    <script>
+        const aadhaarInput = document.getElementById("aadhaarCard");
+        const aadhaarMessage = document.getElementById("aadhaarMessage");
+        const bookingForm = document.getElementById("bookingForm");
+
+        const allowedTypes = [
+            "application/pdf",
+            "image/jpeg",
+            "image/png"
+        ];
+
+        const maxFileSize = 5 * 1024 * 1024;
+
+        function showDocumentMessage(message, success = false) {
+            aadhaarMessage.textContent = message;
+            aadhaarMessage.classList.remove("hide");
+
+            aadhaarMessage.style.color = success ? "#15803d" : "#b91c1c";
+            aadhaarMessage.style.background = success ? "#f0fdf4" : "#fef2f2";
+            aadhaarMessage.style.padding = "10px";
+            aadhaarMessage.style.borderRadius = "6px";
+        }
+
+        aadhaarInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            aadhaarMessage.classList.add("hide");
+            aadhaarMessage.textContent = "";
+
+            if (!file) {
+                return;
+            }
+
+            const extension = file.name.split(".").pop().toLowerCase();
+            const validExtension = ["pdf", "jpg", "jpeg", "png"].includes(extension);
+
+            if (!allowedTypes.includes(file.type) || !validExtension) {
+                this.value = "";
+                showDocumentMessage(
+                    "Invalid file. Please select a PDF, JPG or PNG document."
+                );
+                return;
+            }
+
+            if (file.size > maxFileSize) {
+                this.value = "";
+                showDocumentMessage(
+                    "The file is too large. Maximum allowed size is 5 MB."
+                );
+                return;
+            }
+
+            showDocumentMessage(
+                "Document selected: " + file.name +
+                ". This is only a demo selection, not verified.",
+                true
+            );
+        });
+
+        bookingForm.addEventListener("submit", function (event) {
+            const file = aadhaarInput.files[0];
+
+            if (!file) {
+                event.preventDefault();
+                showDocumentMessage(
+                    "Please select a dummy identity document to continue."
+                );
+                aadhaarInput.focus();
+                return;
+            }
+
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            if (
+                !allowedTypes.includes(file.type) ||
+                !["pdf", "jpg", "jpeg", "png"].includes(extension) ||
+                file.size > maxFileSize
+            ) {
+                event.preventDefault();
+                showDocumentMessage(
+                    "Please select a valid PDF, JPG or PNG file up to 5 MB."
+                );
+                aadhaarInput.focus();
+            }
+        });
+    </script>
+
+</body>
+
+</html>
